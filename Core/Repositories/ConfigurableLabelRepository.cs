@@ -13,7 +13,7 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
     {
         private readonly ILabelRepository _underlyingRepository;
         private readonly bool _enableCaching;
-        private readonly Dictionary<string, SensitivityLabel> _cache;
+        private readonly Dictionary<string, SensitivityLabel>? _cache;
         private readonly object _cacheLock = new object();
 
         /// <summary>
@@ -33,12 +33,12 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         /// </summary>
         /// <param name="id">Label ID</param>
         /// <returns>Label if found, null otherwise</returns>
-        public async Task<SensitivityLabel> GetByIdAsync(string id)
+        public async Task<SensitivityLabel?> GetByIdAsync(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
                 return null;
 
-            if (_enableCaching)
+            if (_enableCaching && _cache != null)
             {
                 lock (_cacheLock)
                 {
@@ -48,8 +48,8 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
             }
 
             var label = await _underlyingRepository.GetByIdAsync(id);
-            
-            if (label != null && _enableCaching)
+
+            if (label != null && _enableCaching && _cache != null)
             {
                 lock (_cacheLock)
                 {
@@ -65,12 +65,12 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         /// </summary>
         /// <param name="name">Label name</param>
         /// <returns>Label if found, null otherwise</returns>
-        public async Task<SensitivityLabel> GetByNameAsync(string name)
+        public async Task<SensitivityLabel?> GetByNameAsync(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
                 return null;
 
-            if (_enableCaching)
+            if (_enableCaching && _cache != null)
             {
                 lock (_cacheLock)
                 {
@@ -83,8 +83,8 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
             }
 
             var label = await _underlyingRepository.GetByNameAsync(name);
-            
-            if (label != null && _enableCaching)
+
+            if (label != null && _enableCaching && _cache != null)
             {
                 lock (_cacheLock)
                 {
@@ -102,8 +102,8 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         public async Task<IEnumerable<SensitivityLabel>> GetAllAsync()
         {
             var labels = await _underlyingRepository.GetAllAsync();
-            
-            if (_enableCaching)
+
+            if (_enableCaching && _cache != null)
             {
                 lock (_cacheLock)
                 {
@@ -125,8 +125,8 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         public async Task<SensitivityLabel> CreateAsync(SensitivityLabel label)
         {
             var createdLabel = await _underlyingRepository.CreateAsync(label);
-            
-            if (_enableCaching)
+
+            if (_enableCaching && _cache != null)
             {
                 lock (_cacheLock)
                 {
@@ -145,8 +145,8 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         public async Task<SensitivityLabel> UpdateAsync(SensitivityLabel label)
         {
             var updatedLabel = await _underlyingRepository.UpdateAsync(label);
-            
-            if (_enableCaching)
+
+            if (_enableCaching && _cache != null)
             {
                 lock (_cacheLock)
                 {
@@ -166,7 +166,7 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         {
             var deleted = await _underlyingRepository.DeleteAsync(id);
             
-            if (deleted && _enableCaching)
+            if (deleted && _enableCaching && _cache != null)
             {
                 lock (_cacheLock)
                 {
@@ -188,11 +188,35 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         }
 
         /// <summary>
+        /// Gets all active labels
+        /// </summary>
+        public async Task<IEnumerable<SensitivityLabel>> GetActiveAsync()
+        {
+            return await _underlyingRepository.GetActiveAsync();
+        }
+
+        /// <summary>
+        /// Checks if a label exists by ID
+        /// </summary>
+        public async Task<bool> ExistsAsync(string id)
+        {
+            return await _underlyingRepository.ExistsAsync(id);
+        }
+
+        /// <summary>
+        /// Gets the count of all labels
+        /// </summary>
+        public async Task<int> GetCountAsync()
+        {
+            return await _underlyingRepository.GetCountAsync();
+        }
+
+        /// <summary>
         /// Clears the cache
         /// </summary>
         public void ClearCache()
         {
-            if (_enableCaching)
+            if (_enableCaching && _cache != null)
             {
                 lock (_cacheLock)
                 {

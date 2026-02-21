@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using LLMSensitiveDataGoverance.Core.Services;
+using LLMSensitiveDataGoverance.Core.Interfaces;
+using LLMSensitiveDataGoverance.Core.Models;
 
 namespace LLMSensitiveDataGoverance.Core.Utilities
 {
     /// <summary>
     /// Utility for analyzing content to detect sensitive patterns
     /// </summary>
-    public class ContentAnalyzer
+    public class ContentAnalyzer : IContentAnalyzer
     {
         private readonly Dictionary<string, Regex> _sensitivePatterns;
         private readonly Dictionary<string, string> _patternRiskLevels;
@@ -30,7 +31,7 @@ namespace LLMSensitiveDataGoverance.Core.Utilities
         /// <param name="content">Content to analyze</param>
         /// <param name="metadata">Additional metadata</param>
         /// <returns>Analysis result</returns>
-        public async Task<ContentAnalysisResult> AnalyzeAsync(string content, Dictionary<string, object> metadata = null)
+        public async Task<ContentAnalysisResult> AnalyzeAsync(string content, Dictionary<string, object>? metadata = null)
         {
             if (string.IsNullOrEmpty(content))
                 return new ContentAnalysisResult { ConfidenceScore = 0.9 };
@@ -181,7 +182,7 @@ namespace LLMSensitiveDataGoverance.Core.Utilities
         /// <summary>
         /// Creates analysis metadata
         /// </summary>
-        private Dictionary<string, object> CreateAnalysisMetadata(string content, Dictionary<string, object> inputMetadata)
+        private Dictionary<string, object> CreateAnalysisMetadata(string content, Dictionary<string, object>? inputMetadata)
         {
             var metadata = new Dictionary<string, object>
             {

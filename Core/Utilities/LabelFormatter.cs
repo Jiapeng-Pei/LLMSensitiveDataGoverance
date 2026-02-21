@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using System.Threading.Tasks;
+using LLMSensitiveDataGoverance.Core.Interfaces;
 using LLMSensitiveDataGoverance.Core.Models;
 
 namespace LLMSensitiveDataGoverance.Core.Utilities
@@ -8,7 +9,7 @@ namespace LLMSensitiveDataGoverance.Core.Utilities
     /// <summary>
     /// Utility for formatting content with sensitivity labels
     /// </summary>
-    public class LabelFormatter
+    public class LabelFormatter : ILabelFormatter
     {
         private readonly string _labelPrefix = "[SENSITIVITY: ";
         private readonly string _labelSuffix = "]";
@@ -192,35 +193,5 @@ namespace LLMSensitiveDataGoverance.Core.Utilities
 
             return await Task.FromResult(cleanContent.ToString().Trim());
         }
-    }
-}
-
-
-namespace LLMSensitiveDataGoverance.Core.Models
-{
-    /// <summary>
-    /// Result of label validation
-    /// </summary>
-    public class ValidationResult
-    {
-        /// <summary>
-        /// Indicates if the validation passed
-        /// </summary>
-        public bool IsValid { get; set; }
-
-        /// <summary>
-        /// Error message if validation failed
-        /// </summary>
-        public string ErrorMessage { get; set; }
-
-        /// <summary>
-        /// List of validation warnings
-        /// </summary>
-        public List<string> Warnings { get; set; } = new List<string>();
-
-        /// <summary>
-        /// Additional validation metadata
-        /// </summary>
-        public Dictionary<string, object> Metadata { get; set; } = new Dictionary<string, object>();
     }
 }

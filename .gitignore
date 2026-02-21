@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+
+# Test results and coverage
+TestResults/
+CoverageReport*/
+*.cobertura.xml
+
+# NuGet packages
+*.nupkg
+
+# IDE files
+.vs/
+.vscode/
+*.user
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Claude Code session data
+.claude/

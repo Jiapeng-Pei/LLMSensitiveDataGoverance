@@ -218,6 +218,69 @@ namespace LLMSensitiveDataGoverance.Core.Services
         }
 
         /// <summary>
+        /// Validates protection settings
+        /// </summary>
+        public async Task<ValidationResult> ValidateProtectionSettingsAsync(ProtectionSettings protectionSettings)
+        {
+            if (protectionSettings == null)
+                return ValidationResult.Failure("Protection settings cannot be null");
+
+            var result = ValidationResult.Success();
+
+            if (protectionSettings.MaxAccessAttempts == 0)
+                result.AddWarning("MaxAccessAttempts is set to 0, which effectively blocks all access");
+
+            if (protectionSettings.ExpirationTime.HasValue && protectionSettings.ExpirationTime.Value < DateTime.UtcNow)
+                result.AddError("Protection settings have already expired", nameof(protectionSettings.ExpirationTime));
+
+            return await Task.FromResult(result);
+        }
+
+        /// <summary>
+        /// Validates if a user has permission to use a label
+        /// </summary>
+        public async Task<bool> HasPermissionAsync(string userId, SensitivityLabel label)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || label == null)
+                return false;
+
+            // If no user restrictions are configured, allow all users
+            if (label.Protection.AllowedUsers == null || label.Protection.AllowedUsers.Count == 0)
+            {
+                if (label.Protection.AllowedGroups == null || label.Protection.AllowedGroups.Count == 0)
+                    return await Task.FromResult(true);
+            }
+
+            // Check if user is in the allowed users list
+            if (label.Protection.AllowedUsers?.Contains(userId, StringComparer.OrdinalIgnoreCase) == true)
+                return await Task.FromResult(true);
+
+            return await Task.FromResult(false);
+        }
+
+        /// <summary>
+        /// Validates the priority hierarchy of a collection of labels
+        /// </summary>
+        public async Task<ValidationResult> ValidatePriorityHierarchyAsync(IEnumerable<SensitivityLabel> labels)
+        {
+            if (labels == null)
+                return ValidationResult.Success();
+
+            var labelList = labels.ToList();
+            if (!labelList.Any())
+                return ValidationResult.Success();
+
+            var result = ValidationResult.Success();
+            var priorities = labelList.Select(l => (int)l.Priority).ToList();
+            var distinctPriorities = priorities.Distinct().ToList();
+
+            if (distinctPriorities.Count != labelList.Count)
+                result.AddWarning("Multiple labels share the same priority level");
+
+            return await Task.FromResult(result);
+        }
+
+        /// <summary>
         /// Determines if an existing label can be overridden
         /// </summary>
         private bool CanOverrideLabel(SensitivityLabel existingLabel, SensitivityLabel newLabel)
@@ -227,13 +290,4 @@ namespace LLMSensitiveDataGoverance.Core.Services
         }
     }
 
-    /// <summary>
-    /// Result of label validation
-    /// </summary>
-    public class ValidationResult
-    {
-        public bool IsValid { get; set; }
-        public string ErrorMessage { get; set; }
-        public List<string> Warnings { get; set; } = new List<string>();
-    }
 }
