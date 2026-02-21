@@ -4,17 +4,16 @@ using System.Linq;
 using System.Threading.Tasks;
 using LLMSensitiveDataGoverance.Core.Models;
 using LLMSensitiveDataGoverance.Core.Interfaces;
-using LLMSensitiveDataGoverance.Core.Utilities;
 
 namespace LLMSensitiveDataGoverance.Core.Services
 {
     /// <summary>
     /// Service for classifying content and determining appropriate sensitivity labels
     /// </summary>
-    public class LabelClassificationService
+    public class LabelClassificationService : ILabelClassificationService
     {
         private readonly ILabelRepository _labelRepository;
-        private readonly ContentAnalyzer _contentAnalyzer;
+        private readonly IContentAnalyzer _contentAnalyzer;
         private readonly Dictionary<string, LabelPriority> _keywordPriorityMap;
 
         /// <summary>
@@ -22,7 +21,7 @@ namespace LLMSensitiveDataGoverance.Core.Services
         /// </summary>
         /// <param name="labelRepository">Repository for label data access</param>
         /// <param name="contentAnalyzer">Utility for content analysis</param>
-        public LabelClassificationService(ILabelRepository labelRepository, ContentAnalyzer contentAnalyzer)
+        public LabelClassificationService(ILabelRepository labelRepository, IContentAnalyzer contentAnalyzer)
         {
             _labelRepository = labelRepository ?? throw new ArgumentNullException(nameof(labelRepository));
             _contentAnalyzer = contentAnalyzer ?? throw new ArgumentNullException(nameof(contentAnalyzer));
@@ -35,7 +34,7 @@ namespace LLMSensitiveDataGoverance.Core.Services
         /// <param name="content">Content to classify</param>
         /// <param name="metadata">Additional metadata for classification</param>
         /// <returns>Classification result with suggested label</returns>
-        public async Task<ClassificationResult> ClassifyContentAsync(string content, Dictionary<string, object> metadata = null)
+        public async Task<ClassificationResult> ClassifyContentAsync(string content, Dictionary<string, object>? metadata = null)
         {
             if (string.IsNullOrEmpty(content))
                 return new ClassificationResult { SuggestedLabelId = "public-default", Confidence = 0.9 };
@@ -151,40 +150,5 @@ namespace LLMSensitiveDataGoverance.Core.Services
                 { "company", LabelPriority.Internal }
             };
         }
-    }
-
-    /// <summary>
-    /// Result of content classification
-    /// </summary>
-    public class ClassificationResult
-    {
-        public string SuggestedLabelId { get; set; }
-        public double Confidence { get; set; }
-        public List<DetectedPattern> DetectedPatterns { get; set; } = new List<DetectedPattern>();
-        public ProtectionSettings RecommendedProtections { get; set; }
-        public string ErrorMessage { get; set; }
-    }
-
-    /// <summary>
-    /// Result of content analysis
-    /// </summary>
-    public class ContentAnalysisResult
-    {
-        public double ConfidenceScore { get; set; }
-        public List<DetectedPattern> DetectedPatterns { get; set; } = new List<DetectedPattern>();
-        public Dictionary<string, object> AnalysisMetadata { get; set; } = new Dictionary<string, object>();
-    }
-
-    /// <summary>
-    /// Detected pattern in content
-    /// </summary>
-    public class DetectedPattern
-    {
-        public string PatternType { get; set; }
-        public string RiskLevel { get; set; }
-        public string Description { get; set; }
-        public int StartIndex { get; set; }
-        public int Length { get; set; }
-        public double Confidence { get; set; }
     }
 }

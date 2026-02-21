@@ -31,7 +31,7 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         /// </summary>
         /// <param name="id">Label ID</param>
         /// <returns>Label if found, null otherwise</returns>
-        public async Task<SensitivityLabel> GetByIdAsync(string id)
+        public async Task<SensitivityLabel?> GetByIdAsync(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
                 return null;
@@ -45,7 +45,7 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         /// </summary>
         /// <param name="name">Label name</param>
         /// <returns>Label if found, null otherwise</returns>
-        public async Task<SensitivityLabel> GetByNameAsync(string name)
+        public async Task<SensitivityLabel?> GetByNameAsync(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
                 return null;
@@ -150,6 +150,33 @@ namespace LLMSensitiveDataGoverance.Core.Repositories
         {
             var labels = _labels.Values.Where(l => l.Priority == priority).ToList();
             return await Task.FromResult(labels);
+        }
+
+        /// <summary>
+        /// Gets all active labels
+        /// </summary>
+        public async Task<IEnumerable<SensitivityLabel>> GetActiveAsync()
+        {
+            var labels = _labels.Values.Where(l => l.IsActive).ToList();
+            return await Task.FromResult(labels);
+        }
+
+        /// <summary>
+        /// Checks if a label exists by ID
+        /// </summary>
+        public async Task<bool> ExistsAsync(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return false;
+            return await Task.FromResult(_labels.ContainsKey(id));
+        }
+
+        /// <summary>
+        /// Gets the count of all labels
+        /// </summary>
+        public async Task<int> GetCountAsync()
+        {
+            return await Task.FromResult(_labels.Count);
         }
 
         /// <summary>

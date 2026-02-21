@@ -23,7 +23,7 @@ namespace LLMSensitiveDataGoverance.Core.Services
         {
             // In a real implementation, keys should be loaded from secure key management
             // This is a simplified example for demonstration
-            _defaultKey = Encoding.UTF8.GetBytes("DefaultKey123456789012345678901234"); // 32 bytes for AES-256
+            _defaultKey = Encoding.UTF8.GetBytes("DefaultKey12345678901234567890AB"); // exactly 32 bytes for AES-256
             _defaultIV = Encoding.UTF8.GetBytes("DefaultIV1234567"); // 16 bytes for AES
         }
 
@@ -143,6 +143,41 @@ namespace LLMSensitiveDataGoverance.Core.Services
                                label.Priority >= LabelPriority.Confidential;
 
             return await Task.FromResult(shouldEncrypt);
+        }
+
+        /// <summary>
+        /// Generates an encryption key identifier for a label
+        /// </summary>
+        public async Task<string> GenerateKeyAsync(SensitivityLabel label)
+        {
+            if (label == null)
+                throw new ArgumentNullException(nameof(label));
+
+            // In a real implementation, this would generate a unique key in a key management system
+            var keyIdentifier = $"key-{label.Id}-{Guid.NewGuid():N}";
+            return await Task.FromResult(keyIdentifier);
+        }
+
+        /// <summary>
+        /// Validates an encryption key for a label
+        /// </summary>
+        public async Task<bool> ValidateKeyAsync(string key, SensitivityLabel label)
+        {
+            if (string.IsNullOrWhiteSpace(key) || label == null)
+                return false;
+
+            // In a real implementation, this would validate against the key management system
+            var isValid = key.StartsWith($"key-{label.Id}-", StringComparison.Ordinal);
+            return await Task.FromResult(isValid);
+        }
+
+        /// <summary>
+        /// Gets the list of supported encryption algorithms
+        /// </summary>
+        public async Task<IEnumerable<string>> GetSupportedAlgorithmsAsync()
+        {
+            var algorithms = new List<string> { "AES-256", "AES-128", "RSA-2048" };
+            return await Task.FromResult<IEnumerable<string>>(algorithms);
         }
 
         /// <summary>

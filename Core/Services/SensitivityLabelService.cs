@@ -17,8 +17,8 @@ namespace LLMSensitiveDataGoverance.Core.Services
         private readonly ILabelRepository _labelRepository;
         private readonly IEncryptionService _encryptionService;
         private readonly ILabelValidator _labelValidator;
-        private readonly LabelClassificationService _classificationService;
-        private readonly LabelFormatter _labelFormatter;
+        private readonly ILabelClassificationService _classificationService;
+        private readonly ILabelFormatter _labelFormatter;
         private readonly LabelPriorityComparer _priorityComparer;
 
         /// <summary>
@@ -34,8 +34,8 @@ namespace LLMSensitiveDataGoverance.Core.Services
             ILabelRepository labelRepository,
             IEncryptionService encryptionService,
             ILabelValidator labelValidator,
-            LabelClassificationService classificationService,
-            LabelFormatter labelFormatter,
+            ILabelClassificationService classificationService,
+            ILabelFormatter labelFormatter,
             LabelPriorityComparer priorityComparer)
         {
             _labelRepository = labelRepository ?? throw new ArgumentNullException(nameof(labelRepository));
@@ -164,6 +164,58 @@ namespace LLMSensitiveDataGoverance.Core.Services
                 return content;
 
             return await _labelFormatter.FormatWithLabelAsync(content, label);
+        }
+
+        /// <summary>
+        /// Determines if data can be used for LLM grounding based on its label
+        /// </summary>
+        public async Task<bool> CanUseForGroundingAsync(GroundingData data)
+        {
+            if (data == null)
+                return false;
+
+            if (data.Label == null)
+                return true;
+
+            if (!await _labelValidator.ValidateAsync(data.Label))
+                return false;
+
+            return !data.Label.Protection.PreventGrounding;
+        }
+
+        /// <summary>
+        /// Merges multiple sensitivity labels into a single label with combined restrictions
+        /// </summary>
+        public async Task<SensitivityLabel> MergeLabelsAsync(IEnumerable<SensitivityLabel> labels)
+        {
+            if (labels == null || !labels.Any())
+                return await GetDefaultLabelAsync();
+
+            var highestLabel = await GetHighestPriorityLabelAsync(labels);
+
+            // Combine all protection settings (most restrictive wins)
+            var mergedProtection = new ProtectionSettings
+            {
+                RequireEncryption = labels.Any(l => l.Protection.RequireEncryption),
+                PreventExtraction = labels.Any(l => l.Protection.PreventExtraction),
+                PreventCopyPaste = labels.Any(l => l.Protection.PreventCopyPaste),
+                PreventGrounding = labels.Any(l => l.Protection.PreventGrounding),
+                AllowedUsers = new List<string>(),
+                AllowedGroups = new List<string>()
+            };
+
+            return new SensitivityLabel
+            {
+                Id = $"merged-{Guid.NewGuid():N}",
+                Name = $"Merged ({highestLabel.Name})",
+                Description = "Merged label with combined restrictions",
+                Priority = highestLabel.Priority,
+                Protection = mergedProtection,
+                CustomProperties = new Dictionary<string, string>(),
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+                IsActive = true
+            };
         }
 
         /// <summary>
