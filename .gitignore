@@ -4,5 +4,12 @@
 artifacts/
 .dotnet/
 .vs/
+.vscode/
 *.user
 .env
+CoverageReport*/
+*.cobertura.xml
+*.nupkg
+.DS_Store
+Thumbs.db
+.claude/

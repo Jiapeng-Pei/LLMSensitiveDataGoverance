@@ -88,7 +88,8 @@ public static class AzureChatClientFactory
                 throw new TimeoutException("Azure OpenAI request timed out.");
             }
             catch (Exception exception) when (exception is ClientResultException or RequestFailedException
-                or AuthenticationFailedException or HttpRequestException or TimeoutException or JsonException)
+                or AuthenticationFailedException or HttpRequestException or TimeoutException or JsonException
+                or ArgumentException or InvalidOperationException or FormatException or NotSupportedException)
             {
                 throw new ModelProviderException("Azure OpenAI request failed.");
             }

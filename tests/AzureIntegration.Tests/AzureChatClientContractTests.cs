@@ -197,6 +197,32 @@ public sealed class AzureChatClientContractTests
         Assert.Equal("Bearer offline-test-token", request.Authorization);
     }
 
+    [Theory]
+    [InlineData("{\"choices\":[]}")]
+    [InlineData("{}")]
+    [InlineData("{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Safe answer.\"},\"finish_reason\":\"private.person@example.test\"}]}")]
+    public async Task InvalidProviderResponseShapesAreSanitizedAndFailClosed(string json)
+    {
+        using var handler = new FakeHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
+        }));
+        using var http = new HttpClient(handler);
+        using var client = AzureChatClientFactory.Create(Options(), http);
+
+        var exception = await Assert.ThrowsAsync<ModelProviderException>(() =>
+            client.GetResponseAsync([new(ChatRole.User, "Safe prompt.")]));
+        var result = await Service(client).GenerateAsync(Request());
+
+        Assert.Equal("Azure OpenAI request failed.", exception.Message);
+        Assert.Null(exception.InnerException);
+        Assert.DoesNotContain("private.person", exception.ToString(), StringComparison.Ordinal);
+        Assert.Equal(PolicyAction.Deny, result.Decision);
+        Assert.Equal("ProviderFailed", result.Reason);
+        Assert.Null(result.Content);
+        Assert.DoesNotContain("private.person", JsonSerializer.Serialize(result), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task CredentialErrorsAreSanitizedWithoutHttpTraffic()
     {

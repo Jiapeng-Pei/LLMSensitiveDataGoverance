@@ -132,7 +132,7 @@ dotnet run --project .\examples\AgentIntegration -c Release
 
 The build script verifies nonzero test execution, formatting, configuration, demo and evaluation, then publishes the CLI to `artifacts\cli`. The same checks are configured for Windows and Linux CI; local verification does not imply the hosted workflow has already run.
 
-Locally verified on Windows with an isolated .NET 10 SDK: Release build with zero warnings/errors, **158 passing tests** (117 governance/CLI and 41 Azure offline contract cases), formatting, and the published CLI demo/evaluation. PowerShell scripts were syntax-checked; the build/test/format/publish commands were executed directly without changing the host's script execution policy.
+Locally verified on Windows with an isolated .NET 10 SDK: Release build with zero warnings/errors, **226 passing tests** (182 governance/CLI/compatibility and 44 Azure offline contract cases), formatting, and the published CLI demo/evaluation. PowerShell scripts were syntax-checked; the build/test/format/publish commands were executed directly without changing the host's script execution policy.
 
 ## Optional Azure OpenAI
 

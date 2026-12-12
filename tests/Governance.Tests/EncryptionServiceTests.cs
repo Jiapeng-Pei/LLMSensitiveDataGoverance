@@ -6,6 +6,24 @@ namespace Governance.Tests;
 
 public sealed class EncryptionServiceTests
 {
+    public static IEnumerable<object[]> UpstreamRoundtripInputs()
+    {
+        yield return ["simple test content"];
+        yield return [new string('A', 1000) + " " + new string('Z', 500)];
+        yield return ["Special chars: !@#$%^&*()_+[]{}|;':\",./<>?`~"];
+        yield return ["{\"key\": \"value\", \"number\": 42, \"nested\": {\"a\": true}}"];
+        yield return ["Unicode: \u00e9\u00e0\u00fc\u4e2d\u6587\u65e5\u672c\u8a9e\ud83d\ude0a"];
+    }
+
+    [Theory]
+    [MemberData(nameof(UpstreamRoundtripInputs))]
+    public void Upstream_roundtrip_content_coverage_is_preserved_with_authenticated_encryption(string content)
+    {
+        using var encryption = new EncryptionService(RandomNumberGenerator.GetBytes(32));
+
+        Assert.Equal(content, encryption.Decrypt(encryption.Encrypt(content, "confidential"), "confidential"));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(16)]
