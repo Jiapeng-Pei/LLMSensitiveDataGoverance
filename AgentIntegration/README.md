@@ -1,28 +1,7 @@
-# LLM Sensitive Data Governance - Agent Integration
+# Agent integration library
 
-This module provides integration components for AI agents to work with sensitivity-labeled data while maintaining security and compliance requirements.
+The library provides `GovernedGenerationService`, a deterministic `IChatClient` mock, and dependency-injection registration.
 
-## Features
+Both prompt and documents are checked before generation. Output is buffered, checked, and labeled at least as restrictively as permitted inputs. Denied data never reaches the provider. Audit records omit content.
 
-- **AgentLabelProvider**: Manages sensitivity labels for AI agents
-- **LLMResponseProcessor**: Processes LLM responses with sensitivity labels
-- **GroundingDataProcessor**: Handles grounding data processing and sanitization
-- **Configuration**: Comprehensive settings for labels and agent behavior
-- **Extensions**: Utility methods for DI and string manipulation
-
-## Quick Start
-
-```csharp
-// Configure services
-services.AddSensitivityLabelServices(configuration);
-
-// Use in agent
-var labelProvider = serviceProvider.GetRequiredService<AgentLabelProvider>();
-var responseProcessor = serviceProvider.GetRequiredService<LLMResponseProcessor>();
-
-// Process grounding data
-var usableData = await labelProvider.FilterUsableGroundingDataAsync(groundingData);
-
-// Process LLM response
-var processedResponse = await responseProcessor.ProcessResponseAsync(response, label);
-```
+See the [integration guide](../docs/agent-integration.md), [API reference](../docs/api-reference.md), and runnable `examples\AgentIntegration` project. CLI trust flags are demo assertions, not authentication.

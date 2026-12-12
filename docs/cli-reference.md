@@ -1,239 +1,32 @@
-# CLI Reference
+# CLI reference
 
-## Overview
+Run `dotnet run --project CLI -c Release -- <command>` from the repository root. Add `--no-build` after building.
 
-The LLM Sensitive Data Governance CLI provides command-line tools for managing sensitivity labels, classifying content, and validating configurations.
+All data-bearing output is JSON. Logs/errors do not include raw exception messages, input text or file paths. The CLI does not authenticate request-file identities; it is a local reference/demo tool, not a multi-user authorization gateway.
 
-## Installation
+| Command | Behavior |
+| --- | --- |
+| `--help` | Display commands/options |
+| `validate` | Validate configured labels, detection mappings and external mappings |
+| `list-labels` | Show local label definitions |
+| `classify --content <text>` | Inspect direct text; emit a suggestion only |
+| `classify --file <path>` | Inspect text file; mutually exclusive with `--content` |
+| `demo` | Execute four synthetic offline scenarios and assert their outcomes |
+| `evaluate [--dataset <path>]` | Compute fixed-fixture rule precision/recall |
+| `generate --request <path> [--provider mock\|azure]` | Govern a host-authored request; mock is the default, Azure is explicit opt-in |
 
-```bash
-dotnet build src/LLMSensitiveDataGoverance.CLI
-```
+The global `--config <path>` option appears before the subcommand. `classify --source <text>` is accepted for migration compatibility but does not confer trust and is not echoed.
 
-## Usage
+Exit codes: 0 for successful inspection/generation/expected demo behavior, 1 for handled input/configuration failures, 2 for a denied `generate` request. The command parser also returns nonzero for invalid syntax.
 
-```bash
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- [command] [options]
-```
+`demo` includes an expected denial and still exits 0 when all expected outcomes match. `generate` rejects the same restricted material with exit code 2.
 
-## Commands
+## Host-authored generation request
 
-### classify
+See `examples\Requests\public.json` and `restricted.json`. Both the prompt and each source need a known label and explicit trusted provenance; an unlabeled prompt is not automatically public. `sources` may be empty; prompt and generated output are still checked.
 
-Classifies content and assigns appropriate sensitivity labels.
+Do not supply arbitrary user-authored JSON to a production service as an authenticated context. The production host must verify identity, groups, source access, label provenance and permitted purpose independently.
 
-#### Syntax
+## Evaluation
 
-```bash
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- classify [options]
-```
-
-#### Options
-
-- `--content, -c <content>`: Content to classify (required)
-- `--source, -s <source>`: Source identifier (optional)
-- `--data-type, -t <type>`: Data type (optional)
-- `--format, -f <format>`: Output format (json, text, table) [default: table]
-- `--output, -o <file>`: Output file path (optional)
-- `--verbose, -v`: Enable verbose output
-
-#### Examples
-
-```bash
-# Classify text content
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- classify --content "Company financial data"
-
-# Classify with source information
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- classify \
-  --content "Employee salary information" \
-  --source "hr-database.xlsx" \
-  --data-type "spreadsheet"
-
-# Output as JSON
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- classify \
-  --content "Customer data" \
-  --format json
-
-# Save output to file
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- classify \
-  --content "Trade secrets" \
-  --output classification-result.json \
-  --format json
-```
-
-#### Sample Output
-
-```
-Classification Results
-=====================
-
-Content: Company financial data
-Source: quarterly-report.pdf
-Data Type: document
-
-Assigned Label: Confidential
-Priority: 2
-Description: Sensitive information requiring protection
-
-Protection Settings:
-- Encryption Required: Yes
-- Prevent Extraction: Yes
-- Prevent Copy/Paste: No
-- Prevent Grounding: No
-
-Allowed Groups: managers, authorized-users
-```
-
-### list-labels
-
-Lists all available sensitivity labels.
-
-#### Syntax
-
-```bash
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- list-labels [options]
-```
-
-#### Options
-
-- `--priority, -p <priority>`: Filter by priority level (0-4)
-- `--active-only, -a`: Show only active labels
-- `--format, -f <format>`: Output format (json, text, table) [default: table]
-- `--output, -o <file>`: Output file path (optional)
-- `--sort, -s <field>`: Sort by field (id, name, priority) [default: priority]
-
-#### Examples
-
-```bash
-# List all labels
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- list-labels
-
-# List only confidential labels
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- list-labels --priority 2
-
-# List active labels only
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- list-labels --active-only
-
-# Export as JSON
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- list-labels \
-  --format json \
-  --output labels.json
-```
-
-#### Sample Output
-
-```
-Available Sensitivity Labels
-============================
-
-ID: public
-Name: Public
-Priority: 0 (Public)
-Description: Information that can be shared publicly without restrictions
-Status: Active
-Protection: None
-
-ID: internal
-Name: Internal
-Priority: 1 (Internal)
-Description: Information for internal use within the organization
-Status: Active
-Protection: Group restrictions
-
-ID: confidential
-Name: Confidential
-Priority: 2 (Confidential)
-Description: Sensitive information requiring protection
-Status: Active
-Protection: Encryption, Extraction prevention
-
-ID: highly-confidential
-Name: Highly Confidential
-Priority: 3 (Highly Confidential)
-Description: Highly sensitive information with strict access controls
-Status: Active
-Protection: Full protection enabled
-
-ID: restricted
-Name: Restricted
-Priority: 4 (Restricted)
-Description: Top secret information with maximum protection
-Status: Active
-Protection: Maximum security
-```
-
-### validate
-
-Validates system configuration and label definitions.
-
-#### Syntax
-
-```bash
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- validate [options]
-```
-
-#### Options
-
-- `--config, -c <path>`: Configuration file path [default: config/appsettings.json]
-- `--labels, -l <path>`: Labels file path [default: config/labels.json]
-- `--fix, -f`: Attempt to fix validation issues
-- `--verbose, -v`: Enable verbose output
-- `--output, -o <file>`: Output file path (optional)
-
-#### Examples
-
-```bash
-# Validate default configuration
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- validate
-
-# Validate specific configuration files
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- validate \
-  --config custom-appsettings.json \
-  --labels custom-labels.json
-
-# Validate with fix attempt
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- validate --fix
-
-# Verbose validation
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- validate --verbose
-```
-
-#### Sample Output
-
-```
-Configuration Validation Results
-================================
-
-✓ Configuration file format is valid
-✓ All required settings are present
-✓ Label definitions are valid
-✓ Label IDs are unique
-✓ Priority levels are within valid range
-✓ Protection settings are valid
-✓ Custom properties are properly formatted
-
-Validation Summary:
-- Total labels: 5
-- Active labels: 5
-- Inactive labels: 0
-- Errors: 0
-- Warnings: 0
-
-Configuration Status: VALID
-```
-
-### configure
-
-Configures system settings and label definitions.
-
-#### Syntax
-
-```bash
-dotnet run --project src/LLMSensitiveDataGoverance.CLI -- configure [options]
-```
-
-#### Options
-
-- `--interactive, -i`: Interactive configuration mode
-- `--set <key=value>`: Set configuration value
-- `--add-
+The synthetic dataset records a unique `id`, `content`, and `expectedTypes` array per sample. Metrics use finding-type presence per sample, not the number of repeated matches. Unsupported patterns are not measured. An empty dataset is an error; zero-denominator metrics are reported as 0.

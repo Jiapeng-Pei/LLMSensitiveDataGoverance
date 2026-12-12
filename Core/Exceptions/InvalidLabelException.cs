@@ -42,7 +42,7 @@ namespace LLMSensitiveDataGoverance.Core.Exceptions
         /// </summary>
         /// <param name="labelId">The label identifier associated with the exception.</param>
         /// <param name="validationResult">The validation result containing detailed error information.</param>
-        public InvalidLabelException(string labelId, ValidationResult validationResult) 
+        public InvalidLabelException(string labelId, ValidationResult validationResult)
             : base(labelId, $"Invalid label: {validationResult.ErrorMessage}")
         {
             ValidationResult = validationResult;
@@ -54,7 +54,7 @@ namespace LLMSensitiveDataGoverance.Core.Exceptions
         /// <param name="labelId">The label identifier associated with the exception.</param>
         /// <param name="validationResult">The validation result containing detailed error information.</param>
         /// <param name="innerException">The exception that is the cause of the current exception.</param>
-        public InvalidLabelException(string labelId, ValidationResult validationResult, Exception innerException) 
+        public InvalidLabelException(string labelId, ValidationResult validationResult, Exception innerException)
             : base(labelId, $"Invalid label: {validationResult.ErrorMessage}", innerException)
         {
             ValidationResult = validationResult;

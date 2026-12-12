@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/AgentIntegration/">
+    <Project Path="AgentIntegration/LLMSensitiveDataGoverance.AgentIntegration.csproj" />
+  </Folder>
+  <Folder Name="/AzureIntegration/">
+    <Project Path="AzureIntegration/LLMSensitiveDataGoverance.AzureIntegration.csproj" />
+  </Folder>
+  <Folder Name="/CLI/">
+    <Project Path="CLI/LLMSensitiveDataGoverance.CLI.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="Core/LLMSensitiveDataGoverance.Core.csproj" />
+  </Folder>
+  <Folder Name="/examples/">
+    <Project Path="examples/AgentIntegration/AgentIntegration.csproj" />
+    <Project Path="examples/BasicUsage/BasicUsage.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AzureIntegration.Tests/AzureIntegration.Tests.csproj" />
+    <Project Path="tests/Governance.Tests/Governance.Tests.csproj" />
+  </Folder>
+</Solution>

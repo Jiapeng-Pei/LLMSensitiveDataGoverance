@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\LLMSensitiveDataGoverance.Core.csproj" />
+    <Content Include="..\..\config\labels.json" Link="config\labels.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
