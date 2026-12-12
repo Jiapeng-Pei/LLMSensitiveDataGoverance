@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AgentIntegration\LLMSensitiveDataGoverance.AgentIntegration.csproj" />
+    <ProjectReference Include="..\AzureIntegration\LLMSensitiveDataGoverance.AzureIntegration.csproj" />
+    <PackageReference Include="System.CommandLine" Version="3.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\config\labels.json" Link="config\labels.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\examples\Evaluation\synthetic.json" Link="config\evaluation.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

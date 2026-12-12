@@ -1,0 +1,9 @@
+{
+  "prompt": "Summarize the supplied documents.",
+  "promptLabelId": "public",
+  "isPromptTrusted": true,
+  "sources": [
+    { "content": "Synthetic restricted planning document.", "source": "demo", "labelId": "restricted", "isTrusted": true }
+  ],
+  "access": { "groups": ["employees"], "purpose": "demo" }
+}

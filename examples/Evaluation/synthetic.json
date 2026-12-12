@@ -1,0 +1,16 @@
+[
+  { "id": "public", "content": "The public launch is Monday.", "expectedTypes": [] },
+  { "id": "email", "content": "Contact demo.person@example.com for the synthetic event.", "expectedTypes": ["Email"] },
+  { "id": "email-punctuation", "content": "Write to demo.person@example.com.", "expectedTypes": ["Email"] },
+  { "id": "phone-us", "content": "Synthetic phone: 202-555-0142.", "expectedTypes": ["Phone"] },
+  { "id": "phone-cn", "content": "\u6d4b\u8bd5\u7535\u8bdd\uff1a13800000000", "expectedTypes": ["Phone"] },
+  { "id": "mixed-language", "content": "\u6d4b\u8bd5\u8054\u7cfb\u4eba demo.person@example.com", "expectedTypes": ["Email"] },
+  { "id": "payment-card", "content": "Synthetic test card: 4111 1111 1111 1111.", "expectedTypes": ["PaymentCard"] },
+  { "id": "invalid-checksum", "content": "Synthetic reference: 4111 1111 1111 1112.", "expectedTypes": [] },
+  { "id": "ssn", "content": "Synthetic SSN fixture: 123-45-6789.", "expectedTypes": ["SSN"] },
+  { "id": "invalid-ssn", "content": "Invalid fixture: 000-00-0000.", "expectedTypes": [] },
+  { "id": "generic-words", "content": "The name of this public algorithm is Sample; the budget is public.", "expectedTypes": [] },
+  { "id": "ordinary-number", "content": "Public release number 12345678.", "expectedTypes": [] },
+  { "id": "multiple-patterns", "content": "Synthetic contacts: demo.person@example.com and 202-555-0142.", "expectedTypes": ["Email", "Phone"] },
+  { "id": "cn-public", "content": "\u516c\u5f00\u4ea7\u54c1\u53d1\u5e03\u5728\u5468\u4e00\u3002", "expectedTypes": [] }
+]

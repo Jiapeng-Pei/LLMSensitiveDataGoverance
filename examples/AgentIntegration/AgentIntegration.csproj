@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\AgentIntegration\LLMSensitiveDataGoverance.AgentIntegration.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <Content Include="..\..\config\labels.json" Link="config\labels.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

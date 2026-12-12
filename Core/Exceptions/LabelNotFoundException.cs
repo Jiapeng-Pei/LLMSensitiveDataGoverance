@@ -38,7 +38,7 @@ namespace LLMSensitiveDataGoverance.Core.Exceptions
         /// </summary>
         /// <param name="identifier">The identifier that was searched for.</param>
         /// <param name="searchType">The type of search performed.</param>
-        public LabelNotFoundException(string identifier, string searchType) 
+        public LabelNotFoundException(string identifier, string searchType)
             : base($"Sensitivity label with {searchType} '{identifier}' not found")
         {
             SearchIdentifier = identifier;
@@ -50,7 +50,7 @@ namespace LLMSensitiveDataGoverance.Core.Exceptions
         /// </summary>
         /// <param name="identifier">The identifier that was not found.</param>
         /// <param name="innerException">The exception that is the cause of the current exception.</param>
-        public LabelNotFoundException(string identifier, Exception innerException) 
+        public LabelNotFoundException(string identifier, Exception innerException)
             : base($"Sensitivity label '{identifier}' not found", innerException)
         {
             SearchIdentifier = identifier;

@@ -37,7 +37,7 @@ namespace LLMSensitiveDataGoverance.Core.Exceptions
         /// </summary>
         /// <param name="userId">The user identifier that attempted the access.</param>
         /// <param name="labelId">The label identifier that was accessed.</param>
-        public UnauthorizedLabelAccessException(string userId, string labelId) 
+        public UnauthorizedLabelAccessException(string userId, string labelId)
             : base(labelId, $"User '{userId}' is not authorized to access label '{labelId}'")
         {
             UserId = userId;
@@ -49,7 +49,7 @@ namespace LLMSensitiveDataGoverance.Core.Exceptions
         /// <param name="userId">The user identifier that attempted the access.</param>
         /// <param name="labelId">The label identifier that was accessed.</param>
         /// <param name="operation">The operation that was attempted.</param>
-        public UnauthorizedLabelAccessException(string userId, string labelId, string operation) 
+        public UnauthorizedLabelAccessException(string userId, string labelId, string operation)
             : base(labelId, $"User '{userId}' is not authorized to perform operation '{operation}' on label '{labelId}'")
         {
             UserId = userId;
@@ -63,7 +63,7 @@ namespace LLMSensitiveDataGoverance.Core.Exceptions
         /// <param name="labelId">The label identifier that was accessed.</param>
         /// <param name="operation">The operation that was attempted.</param>
         /// <param name="innerException">The exception that is the cause of the current exception.</param>
-        public UnauthorizedLabelAccessException(string userId, string labelId, string operation, Exception innerException) 
+        public UnauthorizedLabelAccessException(string userId, string labelId, string operation, Exception innerException)
             : base(labelId, $"User '{userId}' is not authorized to perform operation '{operation}' on label '{labelId}'", innerException)
         {
             UserId = userId;

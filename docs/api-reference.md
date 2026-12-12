@@ -1,214 +1,47 @@
-# API Reference
+# API reference
 
-## Core Interfaces
+The modernized API deliberately replaces the unbuildable prototype surface. See [migration](migration.md).
 
-### ISensitivityLabelService
+## Core
 
-Main service interface for sensitivity label operations.
+Namespace: `LLMSensitiveDataGoverance.Core.Models`.
 
-#### Methods
+- `SensitivityLabel`: local label ID, name, integer priority, activation and policy constraints.
+- `ExternalLabelMapping`: trusted tenant/label/file-scope mapping into a local label.
+- `LabelConfiguration`: policy version, detector label mappings, labels and external mappings.
+- `AccessContext`: host-verified groups and declared purpose; not an authentication mechanism.
+- `GroundingData(Content, Source, LabelId, IsTrusted)`: source text and host-provided provenance.
+- `GenerationRequest(Prompt, PromptLabelId, IsPromptTrusted, Sources, Access)`: all input required for generation policy.
+- `Finding`: type, span, suggested label and redaction eligibility; no matched text.
+- `PolicyDecision`: Allow/Redact/Deny, reason, effective label, permitted content and finding types.
+- `GenerationResult`: decision, reason, label, provider, per-request invocation count, permitted content and audit metadata.
 
-##### `ClassifyAsync(GroundingData data)`
-Classifies grounding data and returns appropriate sensitivity label.
+Namespace: `LLMSensitiveDataGoverance.Core.Services`.
 
-**Parameters:**
-- `data`: GroundingData object containing content and metadata
-
-**Returns:** `Task<SensitivityLabelResponse>`
-
-**Example:**
 ```csharp
-var response = await labelService.ClassifyAsync(groundingData);
+var catalog = LabelCatalog.Load("config\\labels.json");
+var policy = new GovernancePolicy(catalog, new ContentDetector(catalog));
+var decision = policy.Evaluate(
+    "Contact demo.person@example.com.", "public", true, "demo",
+    new AccessContext(["employees"], "demo"), "mock");
 ```
 
-##### `ProcessLLMResponseAsync(string response, SensitivityLabel label)`
-Processes LLM response with sensitivity label formatting.
+`SafeContent` is null for denied decisions. Calling `ContentDetector` alone is detection, not authorization. `LabelCatalog.Find` and `Labels` return defensive copies; unknown IDs return null. `IExternalLabelResolver` resolves only explicit trusted mappings.
 
-**Parameters:**
-- `response`: Raw LLM response text
-- `label`: Associated sensitivity label
+`EncryptionService` is a disposable local AES-GCM utility with a mandatory externally supplied key. It is not automatically used to protect generated responses or Microsoft files.
 
-**Returns:** `Task<SensitivityLabelResponse>`
+## Agent integration
 
-##### `GetHighestPriorityLabelAsync(IEnumerable<SensitivityLabel> labels)`
-Returns the label with highest priority from a collection.
+`GovernedGenerationService(GovernancePolicy, IChatClient, string provider)` accepts `mock` or `azure`.
 
-**Parameters:**
-- `labels`: Collection of sensitivity labels
+`GenerateAsync(GenerationRequest, CancellationToken)` checks prompt and all documents before calling the provider, then checks the buffered response. It returns explicit failure reasons rather than Public/Internal fallbacks. Cancellation returns Deny/Cancelled; known provider failures return Deny/ProviderFailed. `ProviderCalls` counts logical generation invocations, not SDK retry HTTP attempts.
 
-**Returns:** `Task<SensitivityLabel>`
+`DeterministicChatClient` implements the official `Microsoft.Extensions.AI.IChatClient` interface. It produces a deterministic joined summary of permitted documents, not a language-model-quality answer. Streaming is unsupported because uninspected tokens must not be released.
 
-### ILabelRepository
+DI registration extensions live under `LLMSensitiveDataGoverance.AgentIntegration.Extensions`:
 
-Repository interface for label persistence operations.
+```csharp
+services.AddSensitivityLabelServices(catalog).AddAgentIntegration();
+```
 
-#### Methods
-
-##### `GetByIdAsync(string id)`
-Retrieves label by unique identifier.
-
-##### `GetByNameAsync(string name)`
-Retrieves label by name.
-
-##### `GetAllAsync()`
-Retrieves all available labels.
-
-##### `CreateAsync(SensitivityLabel label)`
-Creates new sensitivity label.
-
-##### `UpdateAsync(SensitivityLabel label)`
-Updates existing sensitivity label.
-
-##### `DeleteAsync(string id)`
-Deletes label by identifier.
-
-### IEncryptionService
-
-Service interface for encryption operations.
-
-#### Methods
-
-##### `EncryptAsync(string content, SensitivityLabel label)`
-Encrypts content based on label protection settings.
-
-##### `DecryptAsync(string encryptedContent, SensitivityLabel label)`
-Decrypts content using label-specific decryption.
-
-##### `CanDecryptAsync(string encryptedContent, SensitivityLabel label)`
-Checks if content can be decrypted with given label.
-
-##### `ShouldEncryptAsync(SensitivityLabel label)`
-Determines if content should be encrypted based on label.
-
-## Core Models
-
-### SensitivityLabel
-
-Represents a sensitivity label with protection settings.
-
-#### Properties
-
-- `Id`: Unique identifier
-- `Name`: Display name
-- `Description`: Label description
-- `Priority`: Label priority level (LabelPriority enum)
-- `Protection`: Protection settings (ProtectionSettings)
-- `CustomProperties`: Custom key-value properties
-- `CreatedAt`: Creation timestamp
-- `UpdatedAt`: Last update timestamp
-- `IsActive`: Whether label is active
-
-### GroundingData
-
-Represents data used for LLM grounding.
-
-#### Properties
-
-- `Id`: Unique identifier
-- `Content`: Data content
-- `Source`: Data source identifier
-- `DataType`: Type of data
-- `Label`: Associated sensitivity label
-- `Metadata`: Additional metadata
-- `LastModified`: Last modification timestamp
-
-### ProtectionSettings
-
-Defines protection behavior for sensitivity labels.
-
-#### Properties
-
-- `RequireEncryption`: Whether encryption is required
-- `PreventExtraction`: Whether to prevent data extraction
-- `PreventCopyPaste`: Whether to prevent copy/paste operations
-- `PreventGrounding`: Whether to prevent use in grounding
-- `AllowedUsers`: List of allowed users
-- `AllowedGroups`: List of allowed groups
-
-### SensitivityLabelResponse
-
-Response object containing processed label information.
-
-#### Properties
-
-- `Label`: Associated sensitivity label
-- `Content`: Processed content
-- `FormattedResponse`: Formatted response with label indicators
-- `ShouldDisplay`: Whether response should be displayed
-- `AllowCopyPaste`: Whether copy/paste is allowed
-- `AllowGrounding`: Whether content can be used for grounding
-
-## Enums
-
-### LabelPriority
-
-Defines priority levels for sensitivity labels.
-
-- `Public = 0`: Public information
-- `Internal = 1`: Internal use only
-- `Confidential = 2`: Confidential information
-- `HighlyConfidential = 3`: Highly confidential information
-- `Restricted = 4`: Restricted access information
-
-## Exceptions
-
-### SensitivityLabelException
-
-Base exception for sensitivity label operations.
-
-#### Properties
-- `LabelId`: Associated label identifier
-
-### InvalidLabelException
-
-Exception for invalid label operations.
-
-#### Properties
-- `ValidationResult`: Validation result details
-
-### EncryptionException
-
-Exception for encryption/decryption operations.
-
-#### Properties
-- `Operation`: Failed operation name
-
-## Extension Methods
-
-### ServiceCollectionExtensions
-
-#### `AddSensitivityLabelServices()`
-Registers all sensitivity label services with dependency injection.
-
-#### `AddAgentIntegration()`
-Registers agent integration services.
-
-### StringExtensions
-
-#### `ToSensitivityLabel()`
-Converts string to sensitivity label format.
-
-#### `HasSensitivityLabel()`
-Checks if string contains sensitivity label markers.
-
-## Configuration
-
-### LabelConfiguration
-
-Configuration options for label system.
-
-#### Properties
-- `DefaultProvider`: Default label provider type
-- `ConfigurationPath`: Path to label configuration file
-- `EnableEncryption`: Whether encryption is enabled
-- `ValidateOnStartup`: Whether to validate on startup
-
-### AgentSettings
-
-Configuration for agent integration.
-
-#### Properties
-- `DefaultResponseFormat`: Default response format
-- `IncludeLabelInResponse`: Whether to include labels in responses
-- `PreventGroundingOnRestricted`: Whether to prevent grounding on restricted labels
-- `ShowVisualIndicators`: Whether to show visual indicators
+The default registration is offline-only. To opt into Azure, explicitly construct the governed service using the separate Azure adapter; no environment variable automatically changes the default provider.

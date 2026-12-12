@@ -1,0 +1,9 @@
+{
+  "prompt": "Summarize the supplied documents.",
+  "promptLabelId": "public",
+  "isPromptTrusted": true,
+  "sources": [
+    { "content": "The public launch is Monday.", "source": "demo", "labelId": "public", "isTrusted": true }
+  ],
+  "access": { "groups": ["employees"], "purpose": "demo" }
+}

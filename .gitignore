@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/TestResults/
+artifacts/
+.dotnet/
+.vs/
+*.user
+.env

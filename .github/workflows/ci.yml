@@ -1,0 +1,32 @@
+name: Build and offline verification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build, test, format, demo, evaluate and publish
+        shell: pwsh
+        run: |
+          & (Join-Path (Join-Path $PWD "scripts") "build.ps1")
+      - name: Verify published CLI
+        shell: pwsh
+        run: |
+          dotnet (Join-Path (Join-Path (Join-Path $PWD "artifacts") "cli") "LLMSensitiveDataGoverance.CLI.dll") demo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
