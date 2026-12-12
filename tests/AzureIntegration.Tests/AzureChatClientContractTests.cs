@@ -200,6 +200,9 @@ public sealed class AzureChatClientContractTests
     [Theory]
     [InlineData("{\"choices\":[]}")]
     [InlineData("{}")]
+    [InlineData("{\"choices\":[{}]}")]
+    [InlineData("{\"choices\":[null]}")]
+    [InlineData("{\"choices\":[{\"index\":0,\"message\":null,\"finish_reason\":\"stop\"}]}")]
     [InlineData("{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Safe answer.\"},\"finish_reason\":\"private.person@example.test\"}]}")]
     public async Task InvalidProviderResponseShapesAreSanitizedAndFailClosed(string json)
     {

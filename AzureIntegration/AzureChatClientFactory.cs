@@ -89,7 +89,8 @@ public static class AzureChatClientFactory
             }
             catch (Exception exception) when (exception is ClientResultException or RequestFailedException
                 or AuthenticationFailedException or HttpRequestException or TimeoutException or JsonException
-                or ArgumentException or InvalidOperationException or FormatException or NotSupportedException)
+                or ArgumentException or InvalidOperationException or FormatException or NotSupportedException
+                or NullReferenceException)
             {
                 throw new ModelProviderException("Azure OpenAI request failed.");
             }
